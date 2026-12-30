@@ -46,8 +46,7 @@ import com.cloudwebrtc.webrtc.video.camera.CameraUtils;
 import com.cloudwebrtc.webrtc.video.camera.EffectsSDKVideoCapturer;
 import com.cloudwebrtc.webrtc.video.camera.Point;
 import com.cloudwebrtc.webrtc.video.LocalVideoTrack;
-import com.effectssdk.tsvb.EffectsSDKStatus;
-import com.effectssdk.tsvb.pipeline.PipelineMode;
+import com.effectssdk.tsvb.AuthStatus;
 import com.twilio.audioswitch.AudioDevice;
 
 import org.webrtc.AudioTrack;
@@ -242,7 +241,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     mPeerConnectionObservers.clear();
   }
   private void initialize(boolean bypassVoiceProcessing, boolean androidUseHardwareAudioProcessing, int networkIgnoreMask, boolean forceSWCodec, List<String> forceSWCodecList,
-  @Nullable ConstraintsMap androidAudioConfiguration, Severity logSeverity, @Nullable Integer audioSampleRate, @Nullable Integer audioOutputSampleRate, boolean enableWARP, boolean zeroPlayoutDelay) {
+                          @Nullable ConstraintsMap androidAudioConfiguration, Severity logSeverity, @Nullable Integer audioSampleRate, @Nullable Integer audioOutputSampleRate, boolean enableWARP, boolean zeroPlayoutDelay) {
     if (mFactory != null) {
       return;
     }
@@ -285,14 +284,14 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
       // Warn if one is provided without the other.
       if (usageType == null ^ contentType == null) {
-          Log.w(TAG, "usageType and contentType must both be provided!");
+        Log.w(TAG, "usageType and contentType must both be provided!");
       }
 
       if (usageType != null && contentType != null) {
-          audioAttributes = new AudioAttributes.Builder()
-                  .setUsage(usageType)
-                  .setContentType(contentType)
-                  .build();
+        audioAttributes = new AudioAttributes.Builder()
+                .setUsage(usageType)
+                .setContentType(contentType)
+                .build();
       }
     }
     JavaAudioDeviceModule.Builder audioDeviceModuleBuilder = JavaAudioDeviceModule.builder(context);
@@ -302,16 +301,16 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     if(bypassVoiceProcessing) {
       audioDeviceModuleBuilder.setUseHardwareAcousticEchoCanceler(false)
-                        .setUseHardwareNoiseSuppressor(false)
-                        .setUseStereoInput(true)
-                        .setUseStereoOutput(true)
-                        .setAudioSource(MediaRecorder.AudioSource.MIC);
+              .setUseHardwareNoiseSuppressor(false)
+              .setUseStereoInput(true)
+              .setUseStereoOutput(true)
+              .setAudioSource(MediaRecorder.AudioSource.MIC);
     } else {
       boolean useHardwareAudioProcessing = androidUseHardwareAudioProcessing && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
       boolean useLowLatency = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O;
       audioDeviceModuleBuilder.setUseHardwareAcousticEchoCanceler(useHardwareAudioProcessing)
-                        .setUseLowLatency(useLowLatency)
-                        .setUseHardwareNoiseSuppressor(useHardwareAudioProcessing);
+              .setUseLowLatency(useLowLatency)
+              .setUseHardwareNoiseSuppressor(useHardwareAudioProcessing);
     }
 
     // Configure audio sample rates if specified
@@ -374,9 +373,9 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     audioDeviceModule = audioDeviceModuleBuilder.createAudioDeviceModule();
 
     if(!bypassVoiceProcessing) {
-       if(JavaAudioDeviceModule.isBuiltInNoiseSuppressorSupported()) {
-         audioDeviceModule.setNoiseSuppressorEnabled(true);
-       }
+      if(JavaAudioDeviceModule.isBuiltInNoiseSuppressorSupported()) {
+        audioDeviceModule.setNoiseSuppressorEnabled(true);
+      }
     }
 
 
@@ -423,7 +422,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         Map<String, Object> options = call.argument("options");
         ConstraintsMap constraintsMap = new ConstraintsMap(options);
         if (constraintsMap.hasKey("networkIgnoreMask")
-                && constraintsMap.getType("networkIgnoreMask") == ObjectType.Array) {
+            && constraintsMap.getType("networkIgnoreMask") == ObjectType.Array) {
           final ConstraintsArray ignoredAdapters = constraintsMap.getArray("networkIgnoreMask");
           if (ignoredAdapters != null) {
             for (Object adapter : ignoredAdapters.toArrayList()) {
@@ -453,13 +452,13 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         }
         boolean forceSWCodec = false;
         if (constraintsMap.hasKey("forceSWCodec")
-                && constraintsMap.getType("forceSWCodec") == ObjectType.Boolean) {
+            && constraintsMap.getType("forceSWCodec") == ObjectType.Boolean) {
           final boolean v = constraintsMap.getBoolean("forceSWCodec");
           forceSWCodec = v;
         }
         List<String> forceSWCodecList = new ArrayList<>();
         if(constraintsMap.hasKey("forceSWCodecList")
-                && constraintsMap.getType("forceSWCodecList") == ObjectType.Array) {
+           && constraintsMap.getType("forceSWCodecList") == ObjectType.Array) {
           final List<Object> array = constraintsMap.getListArray("forceSWCodecList");
           for(Object v : array) {
             forceSWCodecList.add(v.toString());
@@ -471,8 +470,8 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
         ConstraintsMap androidAudioConfiguration = null;
         if (constraintsMap.hasKey("androidAudioConfiguration")
-                && constraintsMap.getType("androidAudioConfiguration") == ObjectType.Map) {
-            androidAudioConfiguration = constraintsMap.getMap("androidAudioConfiguration");
+            && constraintsMap.getType("androidAudioConfiguration") == ObjectType.Map) {
+          androidAudioConfiguration = constraintsMap.getMap("androidAudioConfiguration");
         }
         boolean enableBypassVoiceProcessing = false;
         if(options.get("bypassVoiceProcessing") != null) {
@@ -489,20 +488,20 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
         Severity logSeverity = Severity.LS_NONE;
         if (constraintsMap.hasKey("logSeverity")
-                && constraintsMap.getType("logSeverity") == ObjectType.String) {
+            && constraintsMap.getType("logSeverity") == ObjectType.String) {
           String logSeverityStr = constraintsMap.getString("logSeverity");
           logSeverity = str2LogSeverity(logSeverityStr);
         }
 
         Integer audioSampleRate = null;
         if (constraintsMap.hasKey("audioSampleRate")
-                && constraintsMap.getType("audioSampleRate") == ObjectType.Number) {
+            && constraintsMap.getType("audioSampleRate") == ObjectType.Number) {
           audioSampleRate = constraintsMap.getInt("audioSampleRate");
         }
 
         Integer audioOutputSampleRate = null;
         if (constraintsMap.hasKey("audioOutputSampleRate")
-                && constraintsMap.getType("audioOutputSampleRate") == ObjectType.Number) {
+            && constraintsMap.getType("audioOutputSampleRate") == ObjectType.Number) {
           audioOutputSampleRate = constraintsMap.getInt("audioOutputSampleRate");
         }
 
@@ -511,7 +510,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         // here, the field trial is read before any peer connection is built.
         boolean enableWARP = false;
         if (constraintsMap.hasKey("enableWARP")
-                && constraintsMap.getType("enableWARP") == ObjectType.Boolean) {
+            && constraintsMap.getType("enableWARP") == ObjectType.Boolean) {
           enableWARP = constraintsMap.getBoolean("enableWARP");
         }
 
@@ -519,7 +518,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         // for latency. Same timing constraint as WARP: it is a field trial.
         boolean zeroPlayoutDelay = false;
         if (constraintsMap.hasKey("zeroPlayoutDelay")
-                && constraintsMap.getType("zeroPlayoutDelay") == ObjectType.Boolean) {
+            && constraintsMap.getType("zeroPlayoutDelay") == ObjectType.Boolean) {
           zeroPlayoutDelay = constraintsMap.getBoolean("zeroPlayoutDelay");
         }
 
@@ -682,8 +681,8 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         if (isBinary) {
           byteBuffer = ByteBuffer.wrap(call.argument("data"));
         } else {
-            String data = call.argument("data");
-            byteBuffer = ByteBuffer.wrap(data.getBytes(StandardCharsets.UTF_8));
+          String data = call.argument("data");
+          byteBuffer = ByteBuffer.wrap(data.getBytes(StandardCharsets.UTF_8));
         }
         dataChannelSend(peerConnectionId, dataChannelId, byteBuffer, isBinary);
         result.success(null);
@@ -948,7 +947,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
           }
           AudioChannel audioChannel = null;
           if (call.hasArgument("audioChannel")
-                  && call.argument("audioChannel") != null) {
+              && call.argument("audioChannel") != null) {
             audioChannel = AudioChannel.values()[(Integer) call.argument("audioChannel")];
           }
           Integer recorderId = call.argument("recorderId");
@@ -1185,8 +1184,8 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         break;
       }
       case "getIceConnectionState": {
-       String peerConnectionId = call.argument("peerConnectionId");
-       PeerConnection pc = getPeerConnection(peerConnectionId);
+        String peerConnectionId = call.argument("peerConnectionId");
+        PeerConnection pc = getPeerConnection(peerConnectionId);
         if (pc == null) {
           resultError("getIceConnectionState", "peerConnection is null", result);
         } else {
@@ -1249,36 +1248,45 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         //now it's possible to setup logSeverity only via PeerConnectionFactory.initialize method
         //Log.d(TAG, "no implementation for 'setLogSeverity'");
         break;
-      }  
+      }
       case "getPipelineMode": {
         String trackId = call.argument("trackId");
-        PipelineMode mode = getEffectsSdkPipelineMode(trackId);
-        if (mode != null){
-          result.success(mode.toString());
-        } else {
-        result.success(false);
-        }
+        EffectsSDKVideoCapturer capturer = getUserMediaImpl.getEffectsSdkVideoCapturer(trackId);
+        result.success(capturer == null ? false : capturer.getPipelineMode());
         break;
       }
       case "auth": {
         String trackId = call.argument("trackId");
         String customerKey = call.argument("customerKey");
         String apiUrl = call.argument("apiUrl");
-        initializeEffectsSdk(trackId, customerKey, apiUrl, status ->
-            mainHandler.post(() -> result.success(status.toString())));
+        EffectsSDKVideoCapturer capturer = getUserMediaImpl.getEffectsSdkVideoCapturer(trackId);
+        if (capturer == null) {
+          result.success(AuthStatus.INACTIVE.toString());
+        } else if (customerKey == null) {
+          result.success(AuthStatus.ERROR.toString());
+        } else {
+          executor.execute(() -> capturer.initializeEffectsSdk(customerKey, apiUrl,
+                  status -> result.success(status.toString())));
+        }
         break;
       }
       case "localAuth": {
         String trackId = call.argument("trackId");
         String localKey = call.argument("localKey");
-        result.success(initializeEffectsSdkLocal(trackId, localKey).toString());
+        EffectsSDKVideoCapturer capturer = getUserMediaImpl.getEffectsSdkVideoCapturer(trackId);
+        if (capturer == null) {
+          result.success(AuthStatus.INACTIVE.toString());
+        } else if (localKey == null) {
+          result.success(AuthStatus.ERROR.toString());
+        } else {
+          executor.execute(() -> result.success(capturer.initializeEffectsSdkLocal(localKey).toString()));
+        }
         break;
       }
       case "setPipelineMode": {
         String trackId = call.argument("trackId");
         String pipelineMode = call.argument("pipelineMode");
-        setEffectsSdkPipelineMode(trackId, pipelineMode);
-        result.success(true);
+        configureEffectsSdk(trackId, result, capturer -> capturer.setPipelineMode(pipelineMode));
         break;
       }
       case "setBlurPower": {
@@ -1363,8 +1371,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
       case "enableBeautification": {
         String trackId = call.argument("trackId");
         boolean enableBeautification = call.argument("enable");
-        enableEffectsSdkBeautification(trackId, enableBeautification);
-        result.success(true);
+        configureEffectsSdk(trackId, result, capturer -> capturer.enableBeautification(enableBeautification));
         break;
       }
       case "isBeautificationEnabled": {
@@ -1389,8 +1396,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
       case "setZoomLevel": {
         String trackId = call.argument("trackId");
         double zoomLevel = call.argument("zoomLevel");
-        setEffectsSdkZoomLevel(trackId, zoomLevel);
-        result.success(true);
+        configureEffectsSdk(trackId, result, capturer -> capturer.setZoomLevel(zoomLevel));
         break;
       }
       case "enableSharpening": {
@@ -1437,8 +1443,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
       case "enablePortraitLighting": {
         String trackId = call.argument("trackId");
         boolean portraitLightingEnabled = call.argument("enable");
-        enableEffectsSdkPortraitLighting(trackId, portraitLightingEnabled);
-        result.success(true);
+        configureEffectsSdk(trackId, result, capturer -> capturer.enablePortraitLighting(portraitLightingEnabled));
         break;
       }
       case "setPortraitLightingOptions": {
@@ -1450,8 +1455,8 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
           break;
         }
         setEffectsSdkPortraitLightingOptions(trackId,
-            (Double) options.get("lightStrength"),
-            (Double) options.get("backgroundDarkness"));
+                (Double) options.get("lightStrength"),
+                (Double) options.get("backgroundDarkness"));
         result.success(true);
         break;
       }
@@ -1464,14 +1469,14 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
           break;
         }
         setEffectsSdkColorCorrectionConfig(trackId,
-            (Boolean) config.get("autoMode"),
-            (Double) config.get("whiteBalance"),
-            (Double) config.get("exposure"),
-            (Double) config.get("temperature"),
-            (Double) config.get("tint"),
-            (Double) config.get("vibrance"),
-            (Double) config.get("contrast"),
-            (Double) config.get("updatePeriodMs"));
+                (Boolean) config.get("autoMode"),
+                (Double) config.get("whiteBalance"),
+                (Double) config.get("exposure"),
+                (Double) config.get("temperature"),
+                (Double) config.get("tint"),
+                (Double) config.get("vibrance"),
+                (Double) config.get("contrast"),
+                (Double) config.get("updatePeriodMs"));
         result.success(true);
         break;
       }
@@ -1673,7 +1678,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // iceTransportPolicy (public api)
     if (map.hasKey("iceTransportPolicy")
-            && map.getType("iceTransportPolicy") == ObjectType.String) {
+        && map.getType("iceTransportPolicy") == ObjectType.String) {
       final String v = map.getString("iceTransportPolicy");
       if (v != null) {
         switch (v) {
@@ -1695,7 +1700,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // bundlePolicy (public api)
     if (map.hasKey("bundlePolicy")
-            && map.getType("bundlePolicy") == ObjectType.String) {
+        && map.getType("bundlePolicy") == ObjectType.String) {
       final String v = map.getString("bundlePolicy");
       if (v != null) {
         switch (v) {
@@ -1713,13 +1718,13 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     }
 
     if (map.hasKey("enableSctpSnap")
-            && map.getType("enableSctpSnap") == ObjectType.Boolean) {
+        && map.getType("enableSctpSnap") == ObjectType.Boolean) {
       conf.enableSctpSnap = map.getBoolean("enableSctpSnap");
     }
 
     // rtcpMuxPolicy (public api)
     if (map.hasKey("rtcpMuxPolicy")
-            && map.getType("rtcpMuxPolicy") == ObjectType.String) {
+        && map.getType("rtcpMuxPolicy") == ObjectType.String) {
       final String v = map.getString("rtcpMuxPolicy");
       if (v != null) {
         switch (v) {
@@ -1738,7 +1743,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // iceCandidatePoolSize of type unsigned short, defaulting to 0
     if (map.hasKey("iceCandidatePoolSize")
-            && map.getType("iceCandidatePoolSize") == ObjectType.Number) {
+        && map.getType("iceCandidatePoolSize") == ObjectType.Number) {
       final int v = map.getInt("iceCandidatePoolSize");
       if (v > 0) {
         conf.iceCandidatePoolSize = v;
@@ -1747,7 +1752,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // sdpSemantics
     if (map.hasKey("sdpSemantics")
-            && map.getType("sdpSemantics") == ObjectType.String) {
+        && map.getType("sdpSemantics") == ObjectType.String) {
       final String v = map.getString("sdpSemantics");
       if (v != null) {
         switch (v) {
@@ -1762,13 +1767,13 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     }
 
     if (map.hasKey("enableDscp")
-            && map.getType("enableDscp") == ObjectType.Boolean) {
+        && map.getType("enableDscp") == ObjectType.Boolean) {
       conf.enableDscp = map.getBoolean("enableDscp");
     }
 
     // maxIPv6Networks
     if (map.hasKey("maxIPv6Networks")
-            && map.getType("maxIPv6Networks") == ObjectType.Number) {
+        && map.getType("maxIPv6Networks") == ObjectType.Number) {
       conf.maxIPv6Networks = map.getInt("maxIPv6Networks");
     }
 
@@ -1776,7 +1781,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // tcpCandidatePolicy (private api)
     if (map.hasKey("tcpCandidatePolicy")
-            && map.getType("tcpCandidatePolicy") == ObjectType.String) {
+        && map.getType("tcpCandidatePolicy") == ObjectType.String) {
       final String v = map.getString("tcpCandidatePolicy");
       if (v != null) {
         switch (v) {
@@ -1792,7 +1797,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // candidateNetworkPolicy (private api)
     if (map.hasKey("candidateNetworkPolicy")
-            && map.getType("candidateNetworkPolicy") == ObjectType.String) {
+        && map.getType("candidateNetworkPolicy") == ObjectType.String) {
       final String v = map.getString("candidateNetworkPolicy");
       if (v != null) {
         switch (v) {
@@ -1808,7 +1813,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // KeyType (private api)
     if (map.hasKey("keyType")
-            && map.getType("keyType") == ObjectType.String) {
+        && map.getType("keyType") == ObjectType.String) {
       final String v = map.getString("keyType");
       if (v != null) {
         switch (v) {
@@ -1824,7 +1829,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // continualGatheringPolicy (private api)
     if (map.hasKey("continualGatheringPolicy")
-            && map.getType("continualGatheringPolicy") == ObjectType.String) {
+        && map.getType("continualGatheringPolicy") == ObjectType.String) {
       final String v = map.getString("continualGatheringPolicy");
       if (v != null) {
         switch (v) {
@@ -1840,7 +1845,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // audioJitterBufferMaxPackets (private api)
     if (map.hasKey("audioJitterBufferMaxPackets")
-            && map.getType("audioJitterBufferMaxPackets") == ObjectType.Number) {
+        && map.getType("audioJitterBufferMaxPackets") == ObjectType.Number) {
       final int v = map.getInt("audioJitterBufferMaxPackets");
       if (v > 0) {
         conf.audioJitterBufferMaxPackets = v;
@@ -1849,41 +1854,41 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
     // iceConnectionReceivingTimeout (private api)
     if (map.hasKey("iceConnectionReceivingTimeout")
-            && map.getType("iceConnectionReceivingTimeout") == ObjectType.Number) {
+        && map.getType("iceConnectionReceivingTimeout") == ObjectType.Number) {
       final int v = map.getInt("iceConnectionReceivingTimeout");
       conf.iceConnectionReceivingTimeout = v;
     }
 
     // iceBackupCandidatePairPingInterval (private api)
     if (map.hasKey("iceBackupCandidatePairPingInterval")
-            && map.getType("iceBackupCandidatePairPingInterval") == ObjectType.Number) {
+        && map.getType("iceBackupCandidatePairPingInterval") == ObjectType.Number) {
       final int v = map.getInt("iceBackupCandidatePairPingInterval");
       conf.iceBackupCandidatePairPingInterval = v;
     }
 
     // audioJitterBufferFastAccelerate (private api)
     if (map.hasKey("audioJitterBufferFastAccelerate")
-            && map.getType("audioJitterBufferFastAccelerate") == ObjectType.Boolean) {
+        && map.getType("audioJitterBufferFastAccelerate") == ObjectType.Boolean) {
       final boolean v = map.getBoolean("audioJitterBufferFastAccelerate");
       conf.audioJitterBufferFastAccelerate = v;
     }
 
     // pruneTurnPorts (private api)
     if (map.hasKey("pruneTurnPorts")
-            && map.getType("pruneTurnPorts") == ObjectType.Boolean) {
+        && map.getType("pruneTurnPorts") == ObjectType.Boolean) {
       final boolean v = map.getBoolean("pruneTurnPorts");
       conf.pruneTurnPorts = v;
     }
 
     // presumeWritableWhenFullyRelayed (private api)
     if (map.hasKey("presumeWritableWhenFullyRelayed")
-            && map.getType("presumeWritableWhenFullyRelayed") == ObjectType.Boolean) {
+        && map.getType("presumeWritableWhenFullyRelayed") == ObjectType.Boolean) {
       final boolean v = map.getBoolean("presumeWritableWhenFullyRelayed");
       conf.presumeWritableWhenFullyRelayed = v;
     }
     // cryptoOptions
     if (map.hasKey("cryptoOptions")
-            && map.getType("cryptoOptions") == ObjectType.Map) {
+        && map.getType("cryptoOptions") == ObjectType.Map) {
       final ConstraintsMap cryptoOptions = map.getMap("cryptoOptions");
       conf.cryptoOptions = CryptoOptions.builder()
               .setEnableGcmCryptoSuites(cryptoOptions.hasKey("enableGcmCryptoSuites") && cryptoOptions.getBoolean("enableGcmCryptoSuites"))
@@ -1893,7 +1898,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
               .createCryptoOptions();
     }
     if (map.hasKey("enableCpuOveruseDetection")
-            && map.getType("enableCpuOveruseDetection") == ObjectType.Boolean) {
+        && map.getType("enableCpuOveruseDetection") == ObjectType.Boolean) {
       final boolean v = map.getBoolean("enableCpuOveruseDetection");
       conf.enableCpuOveruseDetection = v;
     }
@@ -1937,7 +1942,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
   @Override
   public void onRemoteTrackAdded(
-      String peerConnectionId, String streamId, MediaStreamTrack track) {
+          String peerConnectionId, String streamId, MediaStreamTrack track) {
     if (!(track instanceof VideoTrack)) {
       return;
     }
@@ -2136,7 +2141,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
       for (int i = 0; i < devices.length; i++) {
         AudioDeviceInfo device = devices[i];
         if (device.getType() == AudioDeviceInfo.TYPE_BUILTIN_MIC || device.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                device.getType() == AudioDeviceInfo.TYPE_WIRED_HEADSET) {
+            device.getType() == AudioDeviceInfo.TYPE_WIRED_HEADSET) {
           ConstraintsMap audio = new ConstraintsMap();
           audio.putString("label", AudioUtils.getAudioDeviceLabel(device));
           audio.putString("deviceId", AudioUtils.getAudioDeviceId(device));
@@ -2512,9 +2517,9 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
         sdpMLineIndex = candidateMap.getInt("sdpMLineIndex");
       }
       IceCandidate candidate = new IceCandidate(
-          candidateMap.getString("sdpMid"),
-          sdpMLineIndex,
-          candidateMap.getString("candidate"));
+              candidateMap.getString("sdpMid"),
+              sdpMLineIndex,
+              candidateMap.getString("candidate"));
       res = peerConnection.addIceCandidate(candidate);
     } else {
       resultError("peerConnectionAddICECandidate", "peerConnection is null", result);
@@ -2937,29 +2942,29 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     getUserMediaImpl.setEffectsSdkBlurPower(trackId, blurPower);
   }
 
-  void initializeEffectsSdk(String trackId, String customerKey, String apiUrl,
-                            EffectsSDKVideoCapturer.EffectsSdkInitCallback callback) {
-    getUserMediaImpl.initializeEffectsSdk(trackId, customerKey, apiUrl, callback);
+  private interface EffectsSdkConfiguration {
+    void apply(EffectsSDKVideoCapturer capturer);
   }
 
-  EffectsSDKStatus initializeEffectsSdkLocal(String trackId, String localKey) {
-    return getUserMediaImpl.initializeEffectsSdkLocal(trackId, localKey);
-  }
-
-  private void setEffectsSdkPipelineMode(String trackId, String pipelineMode) {
-    getUserMediaImpl.setEffectsSdkPipelineMode(trackId, pipelineMode);
-  }
-
-  private PipelineMode getEffectsSdkPipelineMode(String trackId) {
-    return getUserMediaImpl.getEffectsSdkPipelineMode(trackId);
+  private void configureEffectsSdk(String trackId, Result result, EffectsSdkConfiguration configuration) {
+    EffectsSDKVideoCapturer capturer = getUserMediaImpl.getEffectsSdkVideoCapturer(trackId);
+    if (capturer == null) {
+      result.success(true);
+      return;
+    }
+    // The first segmentation or face effect can prepare a model synchronously.
+    executor.execute(() -> {
+      try {
+        configuration.apply(capturer);
+        result.success(true);
+      } catch (RuntimeException error) {
+        result.error("EffectsSDK", error.getMessage(), null);
+      }
+    });
   }
 
   private void setEffectsSdkBackgroundImage(String trackId, Bitmap bitmap) {
     getUserMediaImpl.setEffectsSdkBitmapImage(trackId, bitmap);
-  }
-
-  private void enableEffectsSdkBeautification(String trackId, boolean enableBeautification) {
-    getUserMediaImpl.enableEffectsSdkBeautification(trackId, enableBeautification);
   }
 
   private boolean isEffectsSdkBeautificationEnabled(String trackId) {
@@ -2972,10 +2977,6 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
 
   private double getEffectsSdkZoomLevel(String trackId) {
     return getUserMediaImpl.getEffectsSdkZoomLevel(trackId);
-  }
-
-  private void setEffectsSdkZoomLevel(String trackId, double zoomLevel) {
-    getUserMediaImpl.setEffectsSdkZoomLevel(trackId, zoomLevel);
   }
 
   private void enableEffectsSdkSharpening(String trackId, boolean enableSharpening) {
@@ -3006,10 +3007,6 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     getUserMediaImpl.enableEffectsSdkNoiseSuppression(trackId, enable);
   }
 
-  private void enableEffectsSdkPortraitLighting(String trackId, boolean enable) {
-    getUserMediaImpl.enableEffectsSdkPortraitLighting(trackId, enable);
-  }
-
   private void setEffectsSdkPortraitLightingOptions(String trackId, Double lightStrength, Double backgroundDarkness) {
     getUserMediaImpl.setEffectsSdkPortraitLightingOptions(trackId, lightStrength, backgroundDarkness);
   }
@@ -3019,7 +3016,7 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
                                                   Double tint, Double vibrance, Double contrast,
                                                   Double updatePeriodMs) {
     getUserMediaImpl.setEffectsSdkColorCorrectionConfig(trackId, autoMode, whiteBalance, exposure,
-        temperature, tint, vibrance, contrast, updatePeriodMs);
+            temperature, tint, vibrance, contrast, updatePeriodMs);
   }
 
 }

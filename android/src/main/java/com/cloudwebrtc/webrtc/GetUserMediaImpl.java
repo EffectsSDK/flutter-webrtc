@@ -52,8 +52,6 @@ import com.cloudwebrtc.webrtc.utils.PermissionUtils;
 import com.cloudwebrtc.webrtc.video.LocalVideoTrack;
 import com.cloudwebrtc.webrtc.video.VideoCapturerInfo;
 import com.cloudwebrtc.webrtc.video.camera.EffectsSDKVideoCapturer;
-import com.effectssdk.tsvb.EffectsSDKStatus;
-import com.effectssdk.tsvb.pipeline.PipelineMode;
 
 import org.webrtc.AudioSource;
 import org.webrtc.AudioTrack;
@@ -187,48 +185,10 @@ public class GetUserMediaImpl {
         }
     }
 
-    public void initializeEffectsSdk(String trackId, String customerId, String url, EffectsSDKVideoCapturer.EffectsSdkInitCallback callback) {
-        EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
-        if (capturer != null) {
-            capturer.initializeEffectsSdk(customerId, url, callback);
-        } else {
-            callback.onResult(EffectsSDKStatus.INACTIVE);
-        }
-    }
-
     public void enableEffectsSdkVideoStream(String trackId, boolean enabled) {
         EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
         if (capturer != null) {
             capturer.enableVideo(enabled);
-        }
-    }
-
-    public EffectsSDKStatus initializeEffectsSdkLocal(String trackId, String localKey) {
-        EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
-        if (capturer != null) {
-            return capturer.initializeEffectsSdkLocal(localKey);
-        }
-        return EffectsSDKStatus.INACTIVE;
-    }
-
-    public void setEffectsSdkPipelineMode(String trackId, String pipelineMode) {
-        EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
-        if (capturer != null) {
-            capturer.setPipelineMode(pipelineMode);
-        }
-    }
-
-    public PipelineMode getEffectsSdkPipelineMode(String trackId) {
-        EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
-        if (capturer != null) {
-            return capturer.getPipelineMode();
-        }
-        return null;
-    }
-    public void enableEffectsSdkBeautification(String trackId, boolean enableBeautification) {
-        EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
-        if (capturer != null) {
-            capturer.enableBeautification(enableBeautification);
         }
     }
 
@@ -253,13 +213,6 @@ public class GetUserMediaImpl {
             return capturer.getZoomLevel();
         }
         return 0;
-    }
-
-    public void setEffectsSdkZoomLevel(String trackId, double zoomLevel) {
-        EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
-        if (capturer != null) {
-            capturer.setZoomLevel(zoomLevel);
-        }
     }
 
     public void enableEffectsSdkSharpening(String trackId, boolean enableSharpening) {
@@ -319,13 +272,6 @@ public class GetUserMediaImpl {
         }
     }
 
-    public void enableEffectsSdkPortraitLighting(String trackId, boolean enable) {
-        EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
-        if (capturer != null) {
-            capturer.enablePortraitLighting(enable);
-        }
-    }
-
     public void setEffectsSdkPortraitLightingOptions(String trackId, Double lightStrength, Double backgroundDarkness) {
         EffectsSDKVideoCapturer capturer = getEffectsSdkVideoCapturer(trackId);
         if (capturer != null) {
@@ -344,7 +290,7 @@ public class GetUserMediaImpl {
         }
     }
 
-    private EffectsSDKVideoCapturer getEffectsSdkVideoCapturer(String trackId) {
+    EffectsSDKVideoCapturer getEffectsSdkVideoCapturer(String trackId) {
         try {
             VideoCapturerInfoEx info = mVideoCapturers.get(trackId);
             if (info != null && info.primaryTrackId != null) {
@@ -392,8 +338,8 @@ public class GetUserMediaImpl {
                 // consent dialog no longer offers the single-app option.
                 Intent captureIntent;
                 if (fullScreenOnly
-                        && android.os.Build.VERSION.SDK_INT
-                                >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    && android.os.Build.VERSION.SDK_INT
+                       >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     captureIntent =
                             mediaProjectionManager.createScreenCaptureIntent(
                                     MediaProjectionConfig.createConfigForDefaultDisplay());
@@ -498,7 +444,7 @@ public class GetUserMediaImpl {
                         videoCapturer = enumerator.createCapturer(name, cameraEventsHandler);
                     } else {
                         // Create EffectsSDK capturer here
-                        videoCapturer = new EffectsSDKVideoCapturer(name, cameraEventsHandler, enumerator);
+                        videoCapturer = new EffectsSDKVideoCapturer(name, enumerator);
                     }
                     if (videoCapturer != null) {
                         Log.d(TAG, "create user specified camera " + name + " succeeded");
@@ -519,7 +465,7 @@ public class GetUserMediaImpl {
                     videoCapturer = enumerator.createCapturer(name, cameraEventsHandler);
                 } else {
                     // Create EffectsSDK capturer here
-                    videoCapturer = new EffectsSDKVideoCapturer(name, cameraEventsHandler, enumerator);
+                    videoCapturer = new EffectsSDKVideoCapturer(name, enumerator);
                 }
                 if (videoCapturer != null) {
                     Log.d(TAG, "Create " + facingStr + " camera " + name + " succeeded");
@@ -536,7 +482,7 @@ public class GetUserMediaImpl {
                 videoCapturer = enumerator.createCapturer(deviceNames[0], cameraEventsHandler);
             } else {
                 // Create EffectsSDK capturer here
-                videoCapturer = new EffectsSDKVideoCapturer(deviceNames[0], cameraEventsHandler, enumerator);
+                videoCapturer = new EffectsSDKVideoCapturer(deviceNames[0], enumerator);
             }
             Log.d(TAG, "Falling back to the first available camera");
             return new Pair<>(deviceNames[0], videoCapturer);
@@ -563,12 +509,12 @@ public class GetUserMediaImpl {
      */
     private String getSourceIdConstraint(ConstraintsMap mediaConstraints) {
         if (mediaConstraints != null
-                && mediaConstraints.hasKey("deviceId")) {
+            && mediaConstraints.hasKey("deviceId")) {
             return mediaConstraints.getString("deviceId");
         }
         if (mediaConstraints != null
-                && mediaConstraints.hasKey("optional")
-                && mediaConstraints.getType("optional") == ObjectType.Array) {
+            && mediaConstraints.hasKey("optional")
+            && mediaConstraints.getType("optional") == ObjectType.Array) {
             ConstraintsArray optional = mediaConstraints.getArray("optional");
 
             for (int i = 0, size = optional.size(); i < size; i++) {
@@ -847,8 +793,8 @@ public class GetUserMediaImpl {
 
         // If we fail to create either, destroy the other one and fail.
         if ((grantedPermissions.contains(PERMISSION_AUDIO)
-                && (trackParams[0] = getUserAudio(constraints, mediaStream)) == null)
-                || (grantedPermissions.contains(PERMISSION_VIDEO)
+             && (trackParams[0] = getUserAudio(constraints, mediaStream)) == null)
+            || (grantedPermissions.contains(PERMISSION_VIDEO)
                 && (trackParams[1] = getUserVideo(constraints, mediaStream)) == null)) {
             for (MediaStreamTrack track : mediaStream.audioTracks) {
                 if (track != null) {
@@ -938,7 +884,7 @@ public class GetUserMediaImpl {
         if (constraints.getType("video") == ObjectType.Map) {
             videoConstraintsMap = constraints.getMap("video");
             if (videoConstraintsMap.hasKey("mandatory")
-                    && videoConstraintsMap.getType("mandatory") == ObjectType.Map) {
+                && videoConstraintsMap.getType("mandatory") == ObjectType.Map) {
                 videoConstraintsMandatory = videoConstraintsMap.getMap("mandatory");
             }
         }
@@ -985,7 +931,7 @@ public class GetUserMediaImpl {
             // Screen capturers are registered with a null cameraName, so these
             // checks must run before cameraName is dereferenced below.
             if (existing.isScreenCapture || existing.primaryTrackId != null
-                    || existing.videoSource == null || existing.cameraName == null) {
+                || existing.videoSource == null || existing.cameraName == null) {
                 continue;
             }
             // A shared VideoSource carries the effects of its capturer, so reuse a camera
@@ -998,7 +944,7 @@ public class GetUserMediaImpl {
                     : cameraEnumerator.isFrontFacing(existing.cameraName) == requestedFacingFront;
             if (sameCamera) {
                 Log.w(TAG, "getUserMedia(video): camera already active (track=" + entry.getKey()
-                        + "), reusing VideoSource to prevent concurrent camera access");
+                           + "), reusing VideoSource to prevent concurrent camera access");
                 return buildSharedVideoTrack(existing, entry.getKey(), mediaStream);
             }
         }
@@ -1028,12 +974,14 @@ public class GetUserMediaImpl {
         PeerConnectionFactory pcFactory = stateProvider.getPeerConnectionFactory();
         VideoSource videoSource = pcFactory.createVideoSource(false);
         String threadName = Thread.currentThread().getName() + "_texture_camera_thread";
-        SurfaceTextureHelper surfaceTextureHelper =
-                SurfaceTextureHelper.create(threadName, EglUtils.getRootEglBaseContext());
-
-        if (surfaceTextureHelper == null) {
-            Log.e(TAG, "surfaceTextureHelper is null");
-            return null;
+        boolean usesEffectsSdk = videoCapturer instanceof EffectsSDKVideoCapturer;
+        SurfaceTextureHelper surfaceTextureHelper = null;
+        if (!usesEffectsSdk) {
+            surfaceTextureHelper = SurfaceTextureHelper.create(threadName, EglUtils.getRootEglBaseContext());
+            if (surfaceTextureHelper == null) {
+                Log.e(TAG, "surfaceTextureHelper is null");
+                return null;
+            }
         }
 
         VideoCapturerInfoEx info = new VideoCapturerInfoEx();
@@ -1042,28 +990,28 @@ public class GetUserMediaImpl {
         int targetWidth = videoWidth != null
                 ? videoWidth
                 : videoConstraintsMandatory != null && videoConstraintsMandatory.hasKey("minWidth")
-                ? videoConstraintsMandatory.getInt("minWidth")
-                : DEFAULT_WIDTH;
+                  ? videoConstraintsMandatory.getInt("minWidth")
+                        : DEFAULT_WIDTH;
 
         Integer videoHeight = getConstrainInt(videoConstraintsMap, "height");
         int targetHeight = videoHeight != null
                 ? videoHeight
                 : videoConstraintsMandatory != null && videoConstraintsMandatory.hasKey("minHeight")
-                ? videoConstraintsMandatory.getInt("minHeight")
-                : DEFAULT_HEIGHT;
+                  ? videoConstraintsMandatory.getInt("minHeight")
+                        : DEFAULT_HEIGHT;
 
         Integer videoFrameRate = getConstrainInt(videoConstraintsMap, "frameRate");
         int targetFps = videoFrameRate != null
                 ? videoFrameRate
                 : videoConstraintsMandatory != null && videoConstraintsMandatory.hasKey("minFrameRate")
-                ? videoConstraintsMandatory.getInt("minFrameRate")
-                : DEFAULT_FPS;
+                  ? videoConstraintsMandatory.getInt("minFrameRate")
+                        : DEFAULT_FPS;
 
         if (videoCapturer instanceof Camera2Capturer
-                && HighSpeedCamera2Capturer.isSupported(
+            && HighSpeedCamera2Capturer.isSupported(
                 applicationContext, deviceId, targetWidth, targetHeight, targetFps)) {
             Log.i(TAG, "Using constrained high-speed Camera2 capturer for "
-                    + targetWidth + "x" + targetHeight + "@" + targetFps);
+                       + targetWidth + "x" + targetHeight + "@" + targetFps);
             videoCapturer = new HighSpeedCamera2Capturer(
                     applicationContext, deviceId, cameraEventsHandler);
         }
@@ -1092,17 +1040,20 @@ public class GetUserMediaImpl {
             info.height = actualSize.height;
         }
 
-        info.cameraEventsHandler = cameraEventsHandler;
+        info.cameraEventsHandler = usesEffectsSdk ? null : cameraEventsHandler;
         info.videoSource = videoSource;
         info.facingMode = facingMode;
         videoCapturer.startCapture(targetWidth, targetHeight, targetFps);
 
-        cameraEventsHandler.waitForCameraOpen();
-
+        if (info.cameraEventsHandler != null) {
+            info.cameraEventsHandler.waitForCameraOpen();
+        }
 
         String trackId = stateProvider.getNextTrackUUID();
         mVideoCapturers.put(trackId, info);
-        mSurfaceTextureHelpers.put(trackId, surfaceTextureHelper);
+        if (surfaceTextureHelper != null) {
+            mSurfaceTextureHelpers.put(trackId, surfaceTextureHelper);
+        }
 
         Log.d(TAG, "Target: " + targetWidth + "x" + targetHeight + "@" + targetFps + ", Actual: " + info.width + "x" + info.height + "@" + info.fps);
 
@@ -1181,7 +1132,7 @@ public class GetUserMediaImpl {
         trackParams.putMap("settings", settings.toMap());
 
         Log.d(TAG, "buildSharedVideoTrack: created shared track " + trackId
-                + " from primary " + primaryTrackId);
+                   + " from primary " + primaryTrackId);
         return trackParams;
     }
 
@@ -1193,7 +1144,7 @@ public class GetUserMediaImpl {
             // Shared (secondary) track - the underlying capturer belongs to the primary.
             // Just unregister this entry; the capturer keeps running.
             Log.d(TAG, "removeVideoCapturer: removing shared track " + id
-                    + " (primary=" + info.primaryTrackId + ")");
+                       + " (primary=" + info.primaryTrackId + ")");
             mVideoCapturers.remove(id);
             return;
         }
@@ -1227,7 +1178,7 @@ public class GetUserMediaImpl {
 
             mVideoCapturers.remove(id);
             Log.d(TAG, "removeVideoCapturer: promoted " + newPrimaryId
-                    + " to primary capturer (was " + id + ")");
+                       + " to primary capturer (was " + id + ")");
         } else {
             // No shared tracks - stop and dispose the capturer normally.
             try {
@@ -1368,8 +1319,8 @@ public class GetUserMediaImpl {
     }
 
     void stopRecording(Integer id, String albumName,  Runnable onFinished) {
-       MediaRecorderImpl mediaRecorder = mediaRecorders.get(id);
-       if (mediaRecorder != null) {
+        MediaRecorderImpl mediaRecorder = mediaRecorders.get(id);
+        if (mediaRecorder != null) {
             mediaRecorder.stopRecording(() -> {
                 mediaRecorders.remove(id);
                 onFinished.run();
